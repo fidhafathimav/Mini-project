@@ -1,0 +1,526 @@
+<!-- Conductor Navigation Bar -->
+<nav class="conductor-navbar">
+  <div class="navbar-container">
+    <div class="navbar-brand">
+      <h1>🚌 Driver Dashboard</h1>
+      <span class="role-badge conductor">Driver/Conductor</span>
+    </div>
+    
+    <div class="navbar-menu">
+      <a href="/conductor" class="nav-link {{ 'active' if request.endpoint == 'conductor_page' }}">
+        <i class="icon">📊</i>
+        <span>Dashboard</span>
+      </a>
+      
+      <a href="/conductor/trips" class="nav-link">
+        <i class="icon">🗓️</i>
+        <span>My Trips</span>
+      </a>
+      
+      <a href="/conductor/location" class="nav-link">
+        <i class="icon">📍</i>
+        <span>Location</span>
+        <span class="status-indicator" id="location-status">●</span>
+      </a>
+      
+      <a href="/conductor/chat" class="nav-link">
+        <i class="icon">💬</i>
+        <span>Admin Chat</span>
+        <span class="message-badge" id="chat-count" style="display: none;">0</span>
+      </a>
+      
+      <a href="/notifications" class="nav-link">
+        <i class="icon">🔔</i>
+        <span>Notifications</span>
+        <span class="notification-badge" id="conductor-notification-count" style="display: none;">0</span>
+      </a>
+      
+      <button class="nav-link sos-btn" id="sos-button" onclick="toggleSOS()">
+        <i class="icon">🚨</i>
+        <span>SOS Alert</span>
+      </button>
+    </div>
+    
+    <div class="navbar-status">
+      <div class="bus-info">
+        <span class="bus-number" id="current-bus">Bus #--</span>
+        <span class="route-info" id="current-route">No Route Assigned</span>
+      </div>
+      
+      <div class="status-indicators">
+        <div class="status-item">
+          <span class="status-label">Status:</span>
+          <span class="status-value" id="bus-status">On Time</span>
+        </div>
+        <div class="status-item">
+          <span class="status-label">Occupancy:</span>
+          <span class="status-value" id="bus-occupancy">Low</span>
+        </div>
+      </div>
+    </div>
+    
+    <div class="navbar-user">
+      <div class="user-info">
+        <span class="user-name">{{ session.get('user', 'Driver') }}</span>
+        <span class="user-role">Driver/Conductor</span>
+      </div>
+      
+      <div class="user-menu">
+        <button class="user-menu-btn" onclick="toggleUserMenu()">
+          <i class="icon">👤</i>
+        </button>
+        
+        <div class="user-dropdown" id="conductor-user-dropdown">
+          <a href="/conductor/profile" class="dropdown-item">
+            <i class="icon">👤</i>
+            <span>My Profile</span>
+          </a>
+          
+          <a href="/conductor/history" class="dropdown-item">
+            <i class="icon">📋</i>
+            <span>Trip History</span>
+          </a>
+          
+          <a href="/conductor/performance" class="dropdown-item">
+            <i class="icon">📈</i>
+            <span>Performance</span>
+          </a>
+          
+          <div class="dropdown-divider"></div>
+          
+          <a href="/logout" class="dropdown-item logout">
+            <i class="icon">🚪</i>
+            <span>Logout</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<style>
+.conductor-navbar {
+  background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+  color: white;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+.navbar-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 30px;
+  max-width: 1400px;
+  margin: 0 auto;
+  height: 80px;
+}
+
+.navbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.navbar-brand h1 {
+  font-size: 24px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.role-badge {
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.role-badge.conductor {
+  background: rgba(255,255,255,0.2);
+  color: white;
+}
+
+.navbar-menu {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  color: rgba(255,255,255,0.9);
+  text-decoration: none;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+  position: relative;
+  font-weight: 500;
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.nav-link:hover {
+  background: rgba(255,255,255,0.15);
+  color: white;
+  transform: translateY(-1px);
+}
+
+.nav-link.active {
+  background: rgba(255,255,255,0.2);
+  color: white;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+}
+
+.nav-link .icon {
+  font-size: 18px;
+}
+
+.sos-btn {
+  background: rgba(255,71,87,0.2) !important;
+  border: 2px solid rgba(255,71,87,0.3);
+}
+
+.sos-btn:hover {
+  background: rgba(255,71,87,0.3) !important;
+}
+
+.sos-btn.active {
+  background: #ff4757 !important;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(255,71,87,0.7); }
+  70% { box-shadow: 0 0 0 10px rgba(255,71,87,0); }
+  100% { box-shadow: 0 0 0 0 rgba(255,71,87,0); }
+}
+
+.status-indicator {
+  font-size: 8px;
+  margin-left: 5px;
+}
+
+.status-indicator.online {
+  color: #2ecc71;
+}
+
+.status-indicator.offline {
+  color: #e74c3c;
+}
+
+.message-badge, .notification-badge {
+  background: #ff4757;
+  color: white;
+  border-radius: 50%;
+  padding: 2px 6px;
+  font-size: 10px;
+  font-weight: bold;
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  min-width: 16px;
+  text-align: center;
+}
+
+.navbar-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,255,255,0.1);
+  padding: 12px 16px;
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+}
+
+.bus-info {
+  text-align: center;
+}
+
+.bus-number {
+  font-weight: 700;
+  font-size: 16px;
+  display: block;
+}
+
+.route-info {
+  font-size: 12px;
+  opacity: 0.9;
+  display: block;
+}
+
+.status-indicators {
+  display: flex;
+  gap: 15px;
+}
+
+.status-item {
+  text-align: center;
+}
+
+.status-label {
+  font-size: 10px;
+  opacity: 0.8;
+  display: block;
+  text-transform: uppercase;
+}
+
+.status-value {
+  font-size: 12px;
+  font-weight: 600;
+  display: block;
+}
+
+.navbar-user {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  position: relative;
+}
+
+.user-info {
+  text-align: right;
+}
+
+.user-name {
+  display: block;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.user-role {
+  display: block;
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+.user-menu-btn {
+  background: rgba(255,255,255,0.15);
+  border: none;
+  color: white;
+  padding: 10px;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.user-menu-btn:hover {
+  background: rgba(255,255,255,0.25);
+  transform: scale(1.05);
+}
+
+.user-dropdown {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  min-width: 200px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-10px);
+  transition: all 0.3s ease;
+  margin-top: 10px;
+}
+
+.user-dropdown.show {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  color: #333;
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+
+.dropdown-item:hover {
+  background: #f8f9fa;
+}
+
+.dropdown-item.logout {
+  color: #dc3545;
+  border-top: 1px solid #eee;
+}
+
+.dropdown-item.logout:hover {
+  background: #fff5f5;
+}
+
+.dropdown-divider {
+  height: 1px;
+  background: #eee;
+  margin: 8px 0;
+}
+
+@media (max-width: 1024px) {
+  .navbar-status {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .navbar-container {
+    padding: 0 15px;
+    height: auto;
+    flex-direction: column;
+    gap: 15px;
+    padding-top: 15px;
+    padding-bottom: 15px;
+  }
+
+  .navbar-menu {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .nav-link span {
+    display: none;
+  }
+
+  .user-info {
+    text-align: center;
+  }
+}
+</style>
+
+<script>
+let isSOSActive = false;
+
+function toggleUserMenu() {
+  const dropdown = document.getElementById('conductor-user-dropdown');
+  dropdown.classList.toggle('show');
+}
+
+function toggleSOS() {
+  isSOSActive = !isSOSActive;
+  const sosBtn = document.getElementById('sos-button');
+  
+  if (isSOSActive) {
+    sosBtn.classList.add('active');
+    sosBtn.innerHTML = '<i class="icon">🚨</i><span>Cancel SOS</span>';
+    
+    // Send SOS alert to server
+    fetch('/driver/sos', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ bus_id: 1, active: true })
+    });
+    
+    alert('🚨 SOS Alert sent to admin!');
+  } else {
+    sosBtn.classList.remove('active');
+    sosBtn.innerHTML = '<i class="icon">🚨</i><span>SOS Alert</span>';
+    
+    // Cancel SOS alert
+    fetch('/driver/sos', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ bus_id: 1, active: false })
+    });
+    
+    alert('SOS Alert cancelled.');
+  }
+}
+
+// Close dropdown when clicking outside
+document.addEventListener('click', function(event) {
+  const userMenu = document.querySelector('.user-menu');
+  const dropdown = document.getElementById('conductor-user-dropdown');
+  
+  if (!userMenu.contains(event.target)) {
+    dropdown.classList.remove('show');
+  }
+});
+
+// Load notification count
+async function loadNotificationCount() {
+  try {
+    const response = await fetch('/api/notifications');
+    const notifications = await response.json();
+    const unreadCount = notifications.filter(n => !n.is_read).length;
+    
+    const badge = document.getElementById('conductor-notification-count');
+    if (unreadCount > 0) {
+      badge.textContent = unreadCount;
+      badge.style.display = 'block';
+    } else {
+      badge.style.display = 'none';
+    }
+  } catch (error) {
+    console.error('Error loading notification count:', error);
+  }
+}
+
+// Load chat message count
+async function loadChatCount() {
+  try {
+    const response = await fetch('/api/chat/list');
+    const messages = await response.json();
+    // Count unread messages (this is a simplified version)
+    const unreadCount = messages.length > 0 ? 1 : 0;
+    
+    const badge = document.getElementById('chat-count');
+    if (unreadCount > 0) {
+      badge.textContent = unreadCount;
+      badge.style.display = 'block';
+    } else {
+      badge.style.display = 'none';
+    }
+  } catch (error) {
+    console.error('Error loading chat count:', error);
+  }
+}
+
+// Update location status
+function updateLocationStatus(isSharing) {
+  const indicator = document.getElementById('location-status');
+  if (isSharing) {
+    indicator.classList.add('online');
+    indicator.classList.remove('offline');
+  } else {
+    indicator.classList.add('offline');
+    indicator.classList.remove('online');
+  }
+}
+
+// Load current bus and route info
+async function loadBusInfo() {
+  try {
+    // This would typically come from the server based on the logged-in conductor
+    document.getElementById('current-bus').textContent = 'Bus #24A';
+    document.getElementById('current-route').textContent = 'Marathahalli → Majestic';
+  } catch (error) {
+    console.error('Error loading bus info:', error);
+  }
+}
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+  loadNotificationCount();
+  loadChatCount();
+  loadBusInfo();
+  updateLocationStatus(false); // Default to offline
+  
+  // Refresh counts every 30 seconds
+  setInterval(() => {
+    loadNotificationCount();
+    loadChatCount();
+  }, 30000);
+});
+</script>
+

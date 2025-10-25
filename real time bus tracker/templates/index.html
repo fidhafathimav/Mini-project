@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Real-Time Bus Tracker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <div class="logo">🚌 BusTrack</div>
+    <ul class="nav-links">
+      <li><a href="/">Home</a></li>
+      <li><a href="/routes">Routes</a></li>
+      <li><a href="/map">Live Map</a></li>
+      <li><a href="/passenger">Passenger</a></li>
+      <li><a href="/contact">Contact</a></li>
+      <li><a href="/login">Login</a></li>
+      <li><a href="/register">Register</a></li>
+    </ul>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-text">
+      <h1>Track Your Bus in Real Time</h1>
+      <p>Know exactly when your bus arrives. No more waiting!</p>
+      <div class="hero-buttons">
+        <a href="/map" class="cta-button">View Live Map</a>
+        <a href="/passenger" class="cta-button secondary">Passenger Portal</a>
+      </div>
+      <div class="auth-buttons">
+        <a href="/login" class="auth-btn login-btn">Login</a>
+        <a href="/register" class="auth-btn register-btn">Register</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- User Types Section -->
+  <section class="user-types">
+    <h2>Choose Your Role</h2>
+    <div class="user-cards">
+      <div class="user-card">
+        <div class="user-icon">👥</div>
+        <h3>Passenger</h3>
+        <p>Track buses, get real-time updates, and plan your journey</p>
+        <ul>
+          <li>Live bus tracking</li>
+          <li>ETA notifications</li>
+          <li>Route planning</li>
+          <li>Real-time alerts</li>
+        </ul>
+        <a href="/passenger" class="user-btn">Access Passenger Portal</a>
+      </div>
+      <div class="user-card">
+        <div class="user-icon">🚌</div>
+        <h3>Driver/Conductor</h3>
+        <p>Manage your bus, update status, and communicate with admin</p>
+        <ul>
+          <li>Location sharing</li>
+          <li>Status updates</li>
+          <li>SOS alerts</li>
+          <li>Admin chat</li>
+        </ul>
+        <a href="/login" class="user-btn">Driver Login</a>
+      </div>
+      <div class="user-card">
+        <div class="user-icon">🛠️</div>
+        <h3>Admin</h3>
+        <p>Manage routes, monitor performance, and handle emergencies</p>
+        <ul>
+          <li>Route management</li>
+          <li>Driver monitoring</li>
+          <li>SOS alerts</li>
+          <li>Performance analytics</li>
+        </ul>
+        <a href="/login" class="user-btn">Admin Login</a>
+      </div>
+    </div>
+
+    <!-- Enhanced Registration Section -->
+    <div style="max-width: 1200px; margin: 40px auto 0; padding: 20px; background: #f8f9fa; border-radius: 10px; border-left: 4px solid #4CAF50;">
+      <h4 style="margin: 0 0 15px 0; color: #333; text-align: center; font-size: 1.2em;">Specialized Registration</h4>
+      <p style="margin: 0 0 15px 0; color: #666; font-size: 14px; text-align: center;">For detailed registration with additional information, use our specialized forms:</p>
+      
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;">
+        <a href="/register/admin" style="flex: 1; max-width: 300px; padding: 12px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; text-decoration: none; border-radius: 8px; text-align: center; font-weight: 600; transition: all 0.3s ease;">
+          🛠️ Admin Registration
+        </a>
+        <a href="/register/driver" style="flex: 1; max-width: 300px; padding: 12px; background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; text-decoration: none; border-radius: 8px; text-align: center; font-weight: 600; transition: all 0.3s ease;">
+          🚌 Driver Registration
+        </a>
+      </div>
+      
+      <p style="margin: 15px 0 0 0; color: #666; font-size: 12px; text-align: center;">
+        <strong>Admin:</strong> Full system access, user management, analytics<br>
+        <strong>Driver:</strong> Bus assignment, license info, shift preferences
+      </p>
+    </div>
+
+  </section>
+
+  <!-- Route Cards -->
+  <section class="routes">
+    <h2>Popular Routes</h2>
+    <div class="route-cards">
+      <div class="card">
+        <h3>Route 24A</h3>
+        <p>Marathahalli → Majestic</p>
+        <span class="status on-time">On Time</span>
+      </div>
+      <div class="card">
+        <h3>Route 18B</h3>
+        <p>BTM → KR Market</p>
+        <span class="status delayed">Delayed</span>
+      </div>
+      <div class="card">
+        <h3>Route 45D</h3>
+        <p>Silk Board → Shivajinagar</p>
+        <span class="status on-time">On Time</span>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>&copy; 2025 Real-Time Bus Tracker. All rights reserved.</p>
+  </footer>
+
+  <style>
+    /* Additional styles for enhanced index page */
+    .hero-buttons {
+      display: flex;
+      gap: 15px;
+      margin: 20px 0;
+      flex-wrap: wrap;
+    }
+    
+    .cta-button.secondary {
+      background: #6c757d;
+      color: white;
+    }
+    
+    .cta-button.secondary:hover {
+      background: #5a6268;
+    }
+    
+    .auth-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+      justify-content: center;
+    }
+    
+    .auth-btn {
+      padding: 10px 20px;
+      border-radius: 5px;
+      text-decoration: none;
+      font-weight: bold;
+      transition: all 0.3s ease;
+    }
+    
+    .login-btn {
+      background: #1a73e8;
+      color: white;
+    }
+    
+    .login-btn:hover {
+      background: #0f5cc5;
+    }
+    
+    .register-btn {
+      background: #28a745;
+      color: white;
+    }
+    
+    .register-btn:hover {
+      background: #218838;
+    }
+    
+    .user-types {
+      padding: 60px 20px;
+      background: #f8f9fa;
+    }
+    
+    .user-types h2 {
+      text-align: center;
+      margin-bottom: 40px;
+      color: #333;
+    }
+    
+    .user-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 30px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    .user-card {
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      text-align: center;
+      transition: transform 0.3s ease;
+    }
+    
+    .user-card:hover {
+      transform: translateY(-5px);
+    }
+    
+    .user-icon {
+      font-size: 48px;
+      margin-bottom: 20px;
+    }
+    
+    .user-card h3 {
+      color: #1a73e8;
+      margin-bottom: 15px;
+    }
+    
+    .user-card p {
+      color: #666;
+      margin-bottom: 20px;
+    }
+    
+    .user-card ul {
+      list-style: none;
+      padding: 0;
+      margin-bottom: 25px;
+    }
+    
+    .user-card li {
+      padding: 5px 0;
+      color: #555;
+    }
+    
+    .user-card li:before {
+      content: "✓ ";
+      color: #28a745;
+      font-weight: bold;
+    }
+    
+    .user-btn {
+      display: inline-block;
+      padding: 12px 25px;
+      background: #1a73e8;
+      color: white;
+      text-decoration: none;
+      border-radius: 5px;
+      font-weight: bold;
+      transition: background 0.3s ease;
+    }
+    
+    .user-btn:hover {
+      background: #0f5cc5;
+    }
+    
+    .status {
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    
+    .status.on-time {
+      background: #d4edda;
+      color: #155724;
+    }
+    
+    .status.delayed {
+      background: #fff3cd;
+      color: #856404;
+    }
+    
+    @media (max-width: 768px) {
+      .hero-buttons {
+        flex-direction: column;
+        align-items: center;
+      }
+      
+      .auth-buttons {
+        flex-direction: column;
+        align-items: center;
+      }
+      
+      .user-cards {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+
+</body>
+</html>

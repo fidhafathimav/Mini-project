@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Admin Registration - Bus Tracking System</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      background: white;
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 500px;
+      position: relative;
+    }
+    .admin-badge {
+      position: absolute;
+      top: -15px;
+      right: 20px;
+      background: #ff6b6b;
+      color: white;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 30px;
+      color: #333;
+      font-size: 28px;
+      font-weight: 300;
+    }
+    .form-group {
+      margin-bottom: 20px;
+    }
+    label {
+      font-weight: 600;
+      display: block;
+      margin-bottom: 8px;
+      color: #333;
+      font-size: 14px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #e1e5e9;
+      border-radius: 10px;
+      font-size: 16px;
+      transition: all 0.3s ease;
+      box-sizing: border-box;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    .form-row {
+      display: flex;
+      gap: 15px;
+    }
+    .form-row .form-group {
+      flex: 1;
+    }
+    button {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      margin-top: 10px;
+    }
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+    }
+    .back-link {
+      text-align: center;
+      margin-top: 20px;
+    }
+    .back-link a {
+      color: #667eea;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .back-link a:hover {
+      text-decoration: underline;
+    }
+    .admin-info {
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      border-left: 4px solid #667eea;
+    }
+    .admin-info h4 {
+      margin: 0 0 10px 0;
+      color: #333;
+    }
+    .admin-info p {
+      margin: 5px 0;
+      color: #666;
+      font-size: 14px;
+    }
+    .required {
+      color: #ff6b6b;
+    }
+    @media (max-width: 600px) {
+      .form-row {
+        flex-direction: column;
+        gap: 0;
+      }
+      .container {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="admin-badge">ADMIN</div>
+    <h2>🚌 Admin Registration</h2>
+    
+    <div class="admin-info">
+      <h4>Administrator Access</h4>
+      <p>• Full system management capabilities</p>
+      <p>• User and driver management</p>
+      <p>• Route and bus configuration</p>
+      <p>• Performance monitoring and analytics</p>
+    </div>
+
+    <form method="POST" action="/register/admin">
+      <div class="form-group">
+        <label for="name">Full Name <span class="required">*</span></label>
+        <input type="text" name="name" id="name" placeholder="Enter your full name" required>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email Address <span class="required">*</span></label>
+        <input type="email" name="email" id="email" placeholder="Enter your email" required pattern=".+@gmail\.com" title="Please use a gmail.com address">
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="password">Password <span class="required">*</span></label>
+          <input type="password" name="password" id="password" placeholder="Choose a strong password" required>
+        </div>
+        <div class="form-group">
+          <label for="confirm_password">Confirm Password <span class="required">*</span></label>
+          <input type="password" name="confirm_password" id="confirm_password" placeholder="Re-enter password" required>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="phone">Phone Number <span class="required">*</span></label>
+          <input type="tel" name="phone" id="phone" placeholder="Enter 10-digit phone number" required pattern="[0-9]{10}" title="Phone number must be 10 digits">
+        </div>
+        <div class="form-group">
+          <label for="employee_id">Employee ID <span class="required">*</span></label>
+          <input type="text" name="employee_id" id="employee_id" placeholder="Enter employee ID" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="department">Department</label>
+        <select name="department" id="department">
+          <option value="">Select Department</option>
+          <option value="Operations">Operations</option>
+          <option value="IT">Information Technology</option>
+          <option value="Management">Management</option>
+          <option value="HR">Human Resources</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="admin_level">Admin Level <span class="required">*</span></label>
+        <select name="admin_level" id="admin_level" required>
+          <option value="">Select Admin Level</option>
+          <option value="super_admin">Super Administrator</option>
+          <option value="admin">Administrator</option>
+          <option value="moderator">Moderator</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="notes">Additional Notes</label>
+        <textarea name="notes" id="notes" rows="3" placeholder="Any additional information or special permissions..."></textarea>
+      </div>
+
+      <button type="submit">Create Admin Account</button>
+    </form>
+
+    <div class="back-link">
+      <p>Already have an account? <a href="/login">Login here</a></p>
+      <p><a href="/register">← Back to Registration Options</a></p>
+    </div>
+  </div>
+
+  <script>
+    // Password confirmation validation
+    document.getElementById('confirm_password').addEventListener('input', function() {
+      const password = document.getElementById('password').value;
+      const confirmPassword = this.value;
+      
+      if (password !== confirmPassword) {
+        this.setCustomValidity('Passwords do not match');
+      } else {
+        this.setCustomValidity('');
+      }
+    });
+
+    // Password strength indicator
+    document.getElementById('password').addEventListener('input', function() {
+      const password = this.value;
+      const strength = getPasswordStrength(password);
+      
+      // You can add visual feedback here
+      console.log('Password strength:', strength);
+    });
+
+    function getPasswordStrength(password) {
+      let strength = 0;
+      if (password.length >= 8) strength++;
+      if (/[a-z]/.test(password)) strength++;
+      if (/[A-Z]/.test(password)) strength++;
+      if (/[0-9]/.test(password)) strength++;
+      if (/[^A-Za-z0-9]/.test(password)) strength++;
+      return strength;
+    }
+  </script>
+</body>
+</html>

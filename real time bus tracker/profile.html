@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 0; }
+    header { background: #2c3e50; color: white; padding: 15px; text-align: center; font-size: 22px; }
+    nav { display: flex; justify-content: center; background: #34495e; }
+    nav a { color: white; text-decoration: none; padding: 14px 20px; }
+    nav a:hover, nav a.active { background: #1abc9c; }
+    .container { padding: 20px; }
+    .card { background: white; border-radius: 10px; padding: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    .profile-info label { display: block; margin: 8px 0 4px; font-weight: bold; }
+    .profile-info input { width: 100%; padding: 8px; border-radius: 5px; border: 1px solid #ccc; }
+    .save-btn { margin-top: 15px; background: #1abc9c; color: white; border: none; padding: 10px 15px; cursor: pointer; border-radius: 5px; font-size: 15px; }
+    .save-btn:hover { background: #16a085; }
+  </style>
+</head>
+<body>
+  <header>User Panel</header>
+
+  <nav>
+    <a href="notifications.html">Notifications</a>
+    <a href="history.html">Trip History</a>
+    <a href="profile.html" class="active">Profile</a>
+  </nav>
+
+  <div class="container">
+    <div class="card profile-info">
+      <h3>User Profile</h3>
+      <label>Name:</label>
+      <input type="text" value="John Doe">
+      <label>Email:</label>
+      <input type="email" value="john@example.com">
+      <label>Saved Routes:</label>
+      <input type="text" value="Route 10, Route 12">
+      <button class="save-btn">Save Changes</button>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Driver Registration - Bus Tracking System</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      background: white;
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 600px;
+      position: relative;
+    }
+    .driver-badge {
+      position: absolute;
+      top: -15px;
+      right: 20px;
+      background: #4facfe;
+      color: white;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 30px;
+      color: #333;
+      font-size: 28px;
+      font-weight: 300;
+    }
+    .form-group {
+      margin-bottom: 20px;
+    }
+    label {
+      font-weight: 600;
+      display: block;
+      margin-bottom: 8px;
+      color: #333;
+      font-size: 14px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #e1e5e9;
+      border-radius: 10px;
+      font-size: 16px;
+      transition: all 0.3s ease;
+      box-sizing: border-box;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #4facfe;
+      box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
+    }
+    .form-row {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+    .form-row .form-group {
+      flex: 1;
+      min-width: 200px;
+    }
+    button {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      margin-top: 10px;
+    }
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(79, 172, 254, 0.3);
+    }
+    .back-link {
+      text-align: center;
+      margin-top: 20px;
+    }
+    .back-link a {
+      color: #4facfe;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .back-link a:hover {
+      text-decoration: underline;
+    }
+    .driver-info {
+      color: #ff6b6b;
+    }
+    .required {
+      color: #ff6b6b;
+    }
+    .bus-assignment {
+      background: #e3f2fd;
+      padding: 20px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      border: 2px solid #4facfe;
+    }
+    .bus-assignment h4 {
+      margin: 0 0 15px 0;
+      color: #1976d2;
+    }
+    .license-info {
+      background: #fff3e0;
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      border-left: 4px solid #ff9800;
+    }
+    .license-info h4 {
+      margin: 0 0 10px 0;
+      color: #e65100;
+    }
+    @media (max-width: 600px) {
+      .form-row {
+        flex-direction: column;
+        gap: 0;
+      }
+      .container {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="driver-badge">DRIVER</div>
+    <h2>🚌 Driver Registration</h2>
+    <p style="text-align:center; color: #666; margin-bottom: 20px;">Create your driver account by providing your personal and professional details below.</p>
+
+    <form method="POST" action="/register/driver">
+      <!-- Personal Information -->
+      <h3 style="color:#333; margin-bottom:20px; border-bottom:2px solid #4facfe; padding-bottom:10px;">Account & Personal Information</h3>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="name">Full Name <span class="required">*</span></label>
+          <input type="text" name="name" id="name" placeholder="Enter your full name" value="{{ name }}" required>
+        </div>
+        <div class="form-group">
+          <label for="email">Email Address <span class="required">*</span></label>
+          <input type="email" name="email" id="email" placeholder="Enter your email" value="{{ email }}" required pattern=".+@gmail\.com" title="Please use a gmail.com address">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="phone">Phone Number <span class="required">*</span></label>
+          <input type="tel" name="phone" id="phone" placeholder="Enter 10-digit phone number" value="{{ phone }}" required pattern="[0-9]{10}" title="Phone number must be 10 digits">
+        </div>
+        <div class="form-group">
+          <label for="employee_id">Employee ID</label>
+          <input type="text" name="employee_id" id="employee_id" placeholder="Enter employee ID">
+        </div>
+        <div class="form-group">
+          <label for="password">Password <span class="required">*</span></label>
+          <input type="password" name="password" id="password" placeholder="Choose a strong password" required minlength="8" pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}" title="Must contain at least one number, one uppercase and lowercase letter, and at least 8 characters">
+        </div>
+        <div class="form-group">
+          <label for="confirm_password">Confirm Password <span class="required">*</span></label>
+          <input type="password" name="confirm_password" id="confirm_password" placeholder="Re-enter password" required>
+        </div>
+      </div>
+
+      <!-- License Information -->
+      <div class="license-info">
+        <h4>Driving License Information</h4>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="license_number">License Number <span class="required">*</span></label>
+          <input type="text" name="license_number" id="license_number" placeholder="Enter license number" required>
+        </div>
+        <div class="form-group">
+          <label for="license_expiry">License Expiry Date <span class="required">*</span></label>
+          <input type="date" name="license_expiry" id="license_expiry" required>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="license_class">License Class <span class="required">*</span></label>
+          <select name="license_class" id="license_class" required>
+            <option value="">Select License Class</option>
+            <option value="A">Class A (Motorcycles)</option>
+            <option value="B">Class B (Cars)</option>
+            <option value="C">Class C (Light Vehicles)</option>
+            <option value="D">Class D (Heavy Vehicles)</option>
+            <option value="E">Class E (Buses)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="experience_years">Years of Experience <span class="required">*</span></label>
+          <input type="number" name="experience_years" id="experience_years" placeholder="Years of driving experience" min="0" max="50" required>
+        </div>
+      </div>
+
+      <!-- Bus Assignment -->
+      <div class="bus-assignment">
+        <h4>Assignment Details</h4>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="assigned_bus">Assigned Bus</label>
+          <select name="assigned_bus" id="assigned_bus">
+            <option value="">Select Bus (Optional)</option>
+            <option value="1">Bus 24A - Marathahalli → Majestic</option>
+            <option value="2">Bus 18B - BTM → KR Market</option>
+            <option value="3">Bus 45D - Silk Board → Shivajinagar</option>
+            <option value="4">Bus 12C - Whitefield → City Center</option>
+            <option value="5">Bus 33E - Electronic City → Majestic</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="shift_preference">Shift Preference</label>
+          <select name="shift_preference" id="shift_preference">
+            <option value="">Select Shift</option>
+            <option value="morning">Morning (6:00 AM - 2:00 PM)</option>
+            <option value="afternoon">Afternoon (2:00 PM - 10:00 PM)</option>
+            <option value="night">Night (10:00 PM - 6:00 AM)</option>
+            <option value="flexible">Flexible</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="route_experience">Route Experience</label>
+          <select name="route_experience" id="route_experience">
+            <option value="">Select Route Experience</option>
+            <option value="city">City Routes</option>
+            <option value="intercity">Intercity Routes</option>
+            <option value="airport">Airport Routes</option>
+            <option value="all">All Types</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="emergency_contact">Emergency Contact</label>
+          <input type="tel" name="emergency_contact" id="emergency_contact" placeholder="Enter 10-digit phone number" pattern="[0-9]{10}" title="Phone number must be 10 digits">
+        </div>
+      </div>
+
+      <!-- Additional Information -->
+      <div class="form-group">
+        <label for="address">Address</label>
+        <textarea name="address" id="address" rows="3" placeholder="Enter your full address"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="medical_clearance">Medical Clearance Date</label>
+        <input type="date" name="medical_clearance" id="medical_clearance">
+      </div>
+
+      <div class="form-group">
+        <label for="notes">Additional Notes</label>
+        <textarea name="notes" id="notes" rows="3" placeholder="Any additional information, special requirements, or notes..."></textarea>
+      </div>
+
+      <button type="submit">Register as Driver</button>
+    </form>
+
+    <div class="back-link">
+      <p>Already have an account? <a href="/login">Login here</a></p>
+      <p><a href="/register">← Back to Registration Options</a></p>
+    </div>
+  </div>
+
+  <script>
+    // Password confirmation validation
+    document.getElementById('confirm_password').addEventListener('input', function() {
+      const password = document.getElementById('password').value;
+      const confirmPassword = this.value;
+      if (password !== confirmPassword) {
+        this.setCustomValidity('Passwords do not match');
+      } else {
+        this.setCustomValidity('');
+      }
+    });
+
+    // License expiry date validation
+    document.getElementById('license_expiry').addEventListener('change', function() {
+      const expiryDate = new Date(this.value);
+      const today = new Date();
+      if (expiryDate <= today) {
+        this.setCustomValidity('License has expired or expires today');
+      } else {
+        this.setCustomValidity('');
+      }
+    });
+
+    // Experience validation
+    document.getElementById('experience_years').addEventListener('input', function() {
+      const experience = parseInt(this.value);
+      if (experience < 0) {
+        this.setCustomValidity('Experience cannot be negative');
+      } else if (experience > 50) {
+        this.setCustomValidity('Please enter a realistic number of years');
+      } else {
+        this.setCustomValidity('');
+      }
+    });
+
+    // Form validation on submit
+    document.querySelector('form').addEventListener('submit', function(e) {
+      const requiredFields = this.querySelectorAll('[required]');
+      let isValid = true;
+      requiredFields.forEach(field => {
+        if (!field.value.trim()) {
+          field.style.borderColor = '#ff6b6b';
+          isValid = false;
+        } else {
+          field.style.borderColor = '#e1e5e9';
+        }
+      });
+      if (!isValid) {
+        e.preventDefault();
+        alert('Please fill in all required fields');
+      }
+    });
+  </script>
+</body>
+</html>

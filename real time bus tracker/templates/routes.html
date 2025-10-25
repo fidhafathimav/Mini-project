@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bus Routes</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f4f6f8;
+    }
+    header {
+      background: #0077b6;
+      color: white;
+      padding: 15px;
+      text-align: center;
+    }
+    .container {
+      width: 80%;
+      margin: 20px auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    table th, table td {
+      border: 1px solid #ddd;
+      padding: 12px;
+      text-align: center;
+    }
+    table th {
+      background: #023e8a;
+      color: white;
+    }
+    .back-btn {
+      display: inline-block;
+      margin-top: 15px;
+      padding: 10px 15px;
+      background: #0077b6;
+      color: white;
+      text-decoration: none;
+      border-radius: 5px;
+    }
+    .back-btn:hover {
+      background: #005f8a;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Available Bus Routes</h1>
+  </header>
+
+  <div class="container">
+    <table>
+      <tr>
+        <th>Route ID</th>
+        <th>Bus Number</th>
+        <th>Start Point</th>
+        <th>End Point</th>
+        <th>Stops</th>
+        <th>Timing</th>
+      </tr>
+      <tr>
+        <td>R101</td>
+        <td>KL 05 AB 1234</td>
+        <td>City Center</td>
+        <td>University</td>
+        <td>Main Stop, Market, Hospital</td>
+        <td>8:00 AM - 9:00 AM</td>
+      </tr>
+      <tr>
+        <td>R102</td>
+        <td>KL 07 CD 5678</td>
+        <td>Railway Station</td>
+        <td>Tech Park</td>
+        <td>Post Office, Mall, Temple</td>
+        <td>9:30 AM - 10:30 AM</td>
+      </tr>
+    </table>
+
+    <a href="passenger.html" class="back-btn">⬅ Back to Dashboard</a>
+  </div>
+</body>
+</html>

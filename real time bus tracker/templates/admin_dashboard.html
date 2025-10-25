@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Dashboard | RT Bus Tracker</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  {% include 'components/admin_navbar.html' %}
+
+  <section class="dashboard">
+    <h2>Welcome, Admin</h2>
+    <div class="card-grid">
+      <div class="card">
+        <h3>Total Buses</h3>
+        <p id="stat-buses">-</p>
+      </div>
+      <div class="card">
+        <h3>Active Drivers</h3>
+        <p id="stat-drivers">-</p>
+      </div>
+      <div class="card">
+        <h3>Ongoing Trips</h3>
+        <p id="stat-trips">-</p>
+      </div>
+      <div class="card">
+        <h3>SOS Alerts</h3>
+        <p id="stat-sos">-</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="routes" class="routes" style="padding:20px;">
+    <h2>Manage Routes</h2>
+    <form id="form-route" style="margin-bottom: 12px;">
+      <input name="route_number" placeholder="Route Number" required />
+      <input name="route_name" placeholder="Route Name" required />
+      <input name="start_location" placeholder="Start" required />
+      <input name="end_location" placeholder="End" required />
+      <button type="submit">Add Route</button>
+    </form>
+    <table style="width:100%; border-collapse: collapse;">
+      <thead>
+        <tr>
+          <th>ID</th><th>Number</th><th>Name</th><th>Start</th><th>End</th><th>Status</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="routes-body"></tbody>
+    </table>
+  </section>
+
+  <section id="buses" class="routes" style="padding:20px;">
+    <h2>Manage Buses</h2>
+    <form id="form-bus" style="margin-bottom: 12px;">
+      <input name="bus_number" placeholder="Bus Number" required />
+      <input name="route" placeholder="Route Name" required />
+      <select name="status">
+        <option>On Time</option>
+        <option>Delayed</option>
+        <option>Early</option>
+        <option>Not Running</option>
+      </select>
+      <button type="submit">Add Bus</button>
+    </form>
+    <table style="width:100%; border-collapse: collapse;">
+      <thead>
+        <tr>
+          <th>ID</th><th>Bus</th><th>Route</th><th>Lat</th><th>Lng</th><th>Status</th><th>Occ.</th><th>SOS</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="buses-body"></tbody>
+    </table>
+  </section>
+
+  <section id="drivers" class="routes" style="padding:20px;">
+    <h2>Manage Drivers</h2>
+    <form id="form-driver" style="margin-bottom: 12px;">
+      <input name="name" placeholder="Driver Name" required />
+      <input name="email" placeholder="Email" type="email" required />
+      <input name="phone" placeholder="Phone" required />
+      <input name="password" placeholder="Password" type="password" />
+      <button type="submit">Add Driver</button>
+    </form>
+    <table style="width:100%; border-collapse: collapse;">
+      <thead>
+        <tr>
+          <th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Joined</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="drivers-body"></tbody>
+    </table>
+  </section>
+
+  <section id="performance" class="routes" style="padding:20px;">
+    <h2>Driver Performance</h2>
+    <table style="width:100%; border-collapse: collapse;">
+      <thead>
+        <tr>
+          <th>Driver</th><th>Date</th><th>Trips</th><th>Punctuality</th><th>Passengers</th><th>SOS Alerts</th>
+        </tr>
+      </thead>
+      <tbody id="performance-body"></tbody>
+    </table>
+  </section>
+
+  <section id="sos" class="routes" style="padding:20px;">
+    <h2>Active SOS Alerts</h2>
+    <div id="sos-alerts" style="display: grid; gap: 10px;">
+      <!-- SOS alerts will be loaded here -->
+    </div>
+  </section>
+
+  <section id="chat" class="routes" style="padding:20px;">
+    <h2>Live Chat with Drivers</h2>
+    <div style="border: 1px solid #ccc; height: 300px; overflow-y: auto; padding: 10px; margin-bottom: 10px;" id="chat-messages">
+      <!-- Chat messages will appear here -->
+    </div>
+    <div style="display: flex; gap: 10px;">
+      <input type="text" id="chat-input" placeholder="Type your message..." style="flex: 1; padding: 8px;" />
+      <button onclick="sendMessage()" style="padding: 8px 16px;">Send</button>
+    </div>
+  </section>
+
+  <script>
+    let lastChatId = 0;
+
+    async function loadRoutes() {
+      const res = await fetch('/admin/routes');
+      const rows = await res.json();
+      const tbody = document.getElementById('routes-body');
+      tbody.innerHTML = '';
+      rows.forEach(r => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${r.id}</td><td>${r.route_number}</td><td>${r.route_name}</td><td>${r.start_location}</td><td>${r.end_location}</td><td>${r.status}</td><td><button data-id="${r.id}" class="btn-del-route">Delete</button></td>`;
+        tbody.appendChild(tr);
+      });
+      document.querySelectorAll('.btn-del-route').forEach(btn => {
+        btn.onclick = async () => {
+          const id = btn.getAttribute('data-id');
+          await fetch(`/admin/routes/${id}`, { method: 'DELETE' });
+          loadRoutes();
+        };
+      });
+    }
+
+    async function loadBuses() {
+      const res = await fetch('/admin/buses');
+      const rows = await res.json();
+      const tbody = document.getElementById('buses-body');
+      tbody.innerHTML = '';
+      let sosCount = 0;
+      rows.forEach(b => {
+        if (b.sos_active) sosCount++;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${b.id}</td><td>${b.bus_number}</td><td>${b.route}</td><td>${b.lat.toFixed(4)}</td><td>${b.lng.toFixed(4)}</td><td>${b.status}</td><td>${b.occupancy||'-'}</td><td>${b.sos_active? 'YES':'NO'}</td><td><button data-id="${b.id}" class="btn-del-bus">Delete</button></td>`;
+        tbody.appendChild(tr);
+      });
+      document.getElementById('stat-buses').innerText = rows.length;
+      document.getElementById('stat-sos').innerText = sosCount;
+      document.querySelectorAll('.btn-del-bus').forEach(btn => {
+        btn.onclick = async () => {
+          const id = btn.getAttribute('data-id');
+          await fetch(`/admin/buses/${id}`, { method: 'DELETE' });
+          loadBuses();
+        };
+      });
+    }
+
+    async function loadDrivers() {
+      const res = await fetch('/admin/drivers');
+      const rows = await res.json();
+      const tbody = document.getElementById('drivers-body');
+      tbody.innerHTML = '';
+      rows.forEach(d => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${d.id}</td><td>${d.name}</td><td>${d.email}</td><td>${d.phone}</td><td>${d.created_at}</td><td><button data-id="${d.id}" class="btn-del-driver">Delete</button></td>`;
+        tbody.appendChild(tr);
+      });
+      document.getElementById('stat-drivers').innerText = rows.length;
+      document.querySelectorAll('.btn-del-driver').forEach(btn => {
+        btn.onclick = async () => {
+          const id = btn.getAttribute('data-id');
+          await fetch(`/admin/drivers/${id}`, { method: 'DELETE' });
+          loadDrivers();
+        };
+      });
+    }
+
+    async function loadPerformance() {
+      const res = await fetch('/admin/performance');
+      const rows = await res.json();
+      const tbody = document.getElementById('performance-body');
+      tbody.innerHTML = '';
+      rows.forEach(p => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${p.driver_name}</td><td>${p.date}</td><td>${p.trips_completed}</td><td>${p.punctuality_score}%</td><td>${p.total_passengers}</td><td>${p.sos_alerts}</td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function loadSOSAlerts() {
+      const res = await fetch('/admin/sos-alerts');
+      const alerts = await res.json();
+      const container = document.getElementById('sos-alerts');
+      container.innerHTML = '';
+      if (alerts.length === 0) {
+        container.innerHTML = '<p>No active SOS alerts</p>';
+      } else {
+        alerts.forEach(alert => {
+          const div = document.createElement('div');
+          div.style.cssText = 'background: #ffebee; border: 1px solid #f44336; padding: 15px; border-radius: 8px;';
+          div.innerHTML = `
+            <h4>🚨 SOS Alert - Bus ${alert.bus_number}</h4>
+            <p><strong>Route:</strong> ${alert.route}</p>
+            <p><strong>Driver:</strong> ${alert.driver_name || 'Unknown'}</p>
+            <p><strong>Time:</strong> ${alert.alert_time}</p>
+          `;
+          container.appendChild(div);
+        });
+      }
+    }
+
+    async function loadChat() {
+      const res = await fetch(`/api/chat/list?since_id=${lastChatId}`);
+      const messages = await res.json();
+      const container = document.getElementById('chat-messages');
+      
+      messages.forEach(msg => {
+        if (msg.id > lastChatId) lastChatId = msg.id;
+        const div = document.createElement('div');
+        div.style.cssText = 'margin-bottom: 10px; padding: 8px; background: #f5f5f5; border-radius: 5px;';
+        div.innerHTML = `
+          <strong>${msg.from_name || msg.from_role}:</strong> ${msg.message}
+          <br><small style="color: #666;">${msg.created_at}</small>
+        `;
+        container.appendChild(div);
+      });
+      container.scrollTop = container.scrollHeight;
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById('chat-input');
+      const message = input.value.trim();
+      if (!message) return;
+
+      await fetch('/api/chat/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message, to_role: 'conductor' })
+      });
+      
+      input.value = '';
+      loadChat();
+    }
+
+    document.getElementById('form-route').onsubmit = async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const data = new FormData(form);
+      await fetch('/admin/routes', { method: 'POST', body: data });
+      form.reset();
+      loadRoutes();
+    };
+
+    document.getElementById('form-bus').onsubmit = async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const data = new FormData(form);
+      await fetch('/admin/buses', { method: 'POST', body: data });
+      form.reset();
+      loadBuses();
+    };
+
+    document.getElementById('form-driver').onsubmit = async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const data = new FormData(form);
+      await fetch('/admin/drivers', { method: 'POST', body: data });
+      form.reset();
+      loadDrivers();
+    };
+
+    // Auto-refresh functions
+    setInterval(loadBuses, 10000); // Refresh buses every 10 seconds
+    setInterval(loadSOSAlerts, 5000); // Refresh SOS alerts every 5 seconds
+    setInterval(loadChat, 3000); // Refresh chat every 3 seconds
+
+    // Initial load
+    loadRoutes();
+    loadBuses();
+    loadDrivers();
+    loadPerformance();
+    loadSOSAlerts();
+    loadChat();
+  </script>
+
+</body>
+</html>

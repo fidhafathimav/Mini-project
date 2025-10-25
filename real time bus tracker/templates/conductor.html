@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>conductor Dashboard | RT Bus Tracker</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    body {
+      background-color: #f5f8fc;
+    }
+
+    .navbar {
+      background-color: #1a73e8;
+      padding: 15px 30px;
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .navbar h1 {
+      font-size: 22px;
+    }
+
+    .navbar span {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    .dashboard {
+      padding: 30px;
+    }
+
+    .card {
+      background-color: white;
+      padding: 20px;
+      margin-bottom: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    .card h3 {
+      margin-bottom: 10px;
+      color: #1a73e8;
+    }
+
+    .status-btns button {
+      margin: 5px 10px 0 0;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background-color: #e0e0e0;
+    }
+
+    .status-btns .on-time { background-color: #c8e6c9; }
+    .status-btns .delayed { background-color: #ffe082; }
+    .status-btns .breakdown { background-color: #ef9a9a; }
+
+    .crowd-level select {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      margin-top: 10px;
+    }
+
+    .sos-button {
+      margin-top: 20px;
+      background-color: #e53935;
+      color: white;
+      font-weight: bold;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 14px;
+      color: #999;
+      margin-top: 40px;
+    }
+  </style>
+</head>
+<body>
+
+  {% include 'components/conductor_navbar.html' %}
+
+  <div class="dashboard">
+
+    <div class="card">
+      <h3>Assigned Route</h3>
+      <p>Route No: <strong id="current-route">42A</strong></p>
+      <p>From: <span id="route-details">City Center → University Campus</span></p>
+      <div style="margin-top: 10px;">
+        <button id="start-trip-btn" onclick="startTrip()" style="background: #4CAF50; color: white; padding: 8px 16px; border: none; border-radius: 4px; margin-right: 10px;">Start Trip</button>
+        <button id="end-trip-btn" onclick="endTrip()" style="background: #f44336; color: white; padding: 8px 16px; border: none; border-radius: 4px; display: none;">End Trip</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Update Bus Status</h3>
+      <div class="status-btns">
+        <button class="on-time" onclick="updateStatus('On Time')">✅ On-Time</button>
+        <button class="delayed" onclick="updateStatus('Delayed')">⏱️ Delayed</button>
+        <button class="breakdown" onclick="updateStatus('Not Running')">⚠️ Breakdown</button>
+      </div>
+      <p id="status-display" style="margin-top: 10px; font-weight: bold;">Current Status: <span id="current-status">On Time</span></p>
+    </div>
+
+    <div class="card">
+      <h3>Update Crowd Level</h3>
+      <div class="crowd-level">
+        <select id="occupancy-select" onchange="updateOccupancy()">
+          <option value="Low">Low</option>
+          <option value="Medium">Medium</option>
+          <option value="Full">Full</option>
+        </select>
+      </div>
+      <p id="occupancy-display" style="margin-top: 10px; font-weight: bold;">Current Occupancy: <span id="current-occupancy">Low</span></p>
+    </div>
+
+    <div class="card">
+      <h3>Location Services</h3>
+      <button onclick="getCurrentLocation()" style="background: #2196F3; color: white; padding: 8px 16px; border: none; border-radius: 4px; margin-right: 10px;">📍 Update Location</button>
+      <button onclick="toggleLocationSharing()" id="location-btn" style="background: #4CAF50; color: white; padding: 8px 16px; border: none; border-radius: 4px;">Start Location Sharing</button>
+      <p id="location-status" style="margin-top: 10px; font-size: 14px; color: #666;">Location sharing: <span id="location-sharing-status">Off</span></p>
+    </div>
+
+    <div class="card">
+      <h3>Emergency</h3>
+      <button class="status-btns sos-button" id="sos-btn" onclick="toggleSOS()">🚨 Send SOS Alert</button>
+      <p id="sos-status" style="margin-top: 10px; font-size: 14px; color: #666;">SOS Status: <span id="sos-status-text">Inactive</span></p>
+    </div>
+
+    <div class="card">
+      <h3>Chat with Admin</h3>
+      <div id="chat-messages" style="height: 200px; overflow-y: auto; border: 1px solid #ccc; padding: 10px; margin-bottom: 10px; background: #f9f9f9;">
+        <!-- Chat messages will appear here -->
+      </div>
+      <div style="display: flex; gap: 10px;">
+        <input type="text" id="chat-input" placeholder="Type your message..." style="flex: 1; padding: 8px; border: 1px solid #ccc; border-radius: 4px;" />
+        <button onclick="sendMessage()" style="padding: 8px 16px; background: #4CAF50; color: white; border: none; border-radius: 4px;">Send</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>My Trip History</h3>
+      <div id="trip-history" style="max-height: 200px; overflow-y: auto;">
+        <!-- Trip history will be loaded here -->
+      </div>
+      <div style="margin-top: 15px; text-align: center;">
+        <a href="/conductor/trips" style="color: #1a73e8; text-decoration: none; font-weight: 500;">View Full History →</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Quick Notifications</h3>
+      <div id="quick-notifications" style="max-height: 150px; overflow-y: auto;">
+        <!-- Recent notifications will be loaded here -->
+      </div>
+      <div style="margin-top: 15px; text-align: center;">
+        <a href="/notifications" style="color: #1a73e8; text-decoration: none; font-weight: 500;">View All Notifications →</a>
+      </div>
+    </div>
+
+    <div class="footer">
+      &copy; 2025 RT Bus Tracker System
+    </div>
+
+  </div>
+
+  <script>
+    let currentTripId = null;
+    let locationInterval = null;
+    let lastChatId = 0;
+    let isLocationSharing = false;
+    let isSOSActive = false;
+
+    // Initialize the app
+    document.addEventListener('DOMContentLoaded', function() {
+      loadTripHistory();
+      loadChat();
+      loadQuickNotifications();
+      setInterval(loadChat, 3000); // Refresh chat every 3 seconds
+      setInterval(loadQuickNotifications, 30000); // Refresh notifications every 30 seconds
+    });
+
+    // Location Services
+    function getCurrentLocation() {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          function(position) {
+            const lat = position.coords.latitude;
+            const lng = position.coords.longitude;
+            updateLocation(lat, lng);
+            alert(`Location updated: ${lat.toFixed(6)}, ${lng.toFixed(6)}`);
+          },
+          function(error) {
+            alert('Error getting location: ' + error.message);
+          }
+        );
+      } else {
+        alert('Geolocation is not supported by this browser.');
+      }
+    }
+
+    function updateLocation(lat, lng) {
+      fetch('/api/update-location', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ bus_id: 1, lat: lat, lng: lng })
+      });
+    }
+
+    function toggleLocationSharing() {
+      if (isLocationSharing) {
+        clearInterval(locationInterval);
+        document.getElementById('location-btn').textContent = 'Start Location Sharing';
+        document.getElementById('location-btn').style.background = '#4CAF50';
+        document.getElementById('location-sharing-status').textContent = 'Off';
+        isLocationSharing = false;
+      } else {
+        if (navigator.geolocation) {
+          locationInterval = setInterval(() => {
+            navigator.geolocation.getCurrentPosition(
+              function(position) {
+                updateLocation(position.coords.latitude, position.coords.longitude);
+              }
+            );
+          }, 10000); // Update every 10 seconds
+          document.getElementById('location-btn').textContent = 'Stop Location Sharing';
+          document.getElementById('location-btn').style.background = '#f44336';
+          document.getElementById('location-sharing-status').textContent = 'On';
+          isLocationSharing = true;
+        } else {
+          alert('Geolocation is not supported by this browser.');
+        }
+      }
+    }
+
+    // Trip Management
+    function startTrip() {
+      fetch('/driver/start-trip', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ bus_id: 1, route_id: 1 })
+      }).then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          currentTripId = data.trip_id || 1; // Mock trip ID
+          document.getElementById('start-trip-btn').style.display = 'none';
+          document.getElementById('end-trip-btn').style.display = 'inline-block';
+          alert('Trip started successfully!');
+        }
+      });
+    }
+
+    function endTrip() {
+      const passengerCount = prompt('Enter passenger count for this trip:', '0');
+      fetch('/driver/end-trip', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ trip_id: currentTripId, passenger_count: parseInt(passengerCount) })
+      }).then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          currentTripId = null;
+          document.getElementById('start-trip-btn').style.display = 'inline-block';
+          document.getElementById('end-trip-btn').style.display = 'none';
+          alert('Trip ended successfully!');
+          loadTripHistory();
+        }
+      });
+    }
+
+    // Status Updates
+    function updateStatus(status) {
+      fetch('/driver/update', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ bus_id: 1, status: status })
+      }).then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          document.getElementById('current-status').textContent = status;
+          alert(`Status updated to: ${status}`);
+        }
+      });
+    }
+
+    function updateOccupancy() {
+      const occupancy = document.getElementById('occupancy-select').value;
+      fetch('/driver/update', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ bus_id: 1, occupancy: occupancy })
+      }).then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          document.getElementById('current-occupancy').textContent = occupancy;
+        }
+      });
+    }
+
+    // SOS Functionality
+    function toggleSOS() {
+      isSOSActive = !isSOSActive;
+      fetch('/driver/sos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ bus_id: 1, active: isSOSActive })
+      }).then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          if (isSOSActive) {
+            document.getElementById('sos-btn').textContent = '🚨 Cancel SOS Alert';
+            document.getElementById('sos-btn').style.background = '#f44336';
+            document.getElementById('sos-status-text').textContent = 'Active';
+            alert('SOS Alert sent to admin!');
+          } else {
+            document.getElementById('sos-btn').textContent = '🚨 Send SOS Alert';
+            document.getElementById('sos-btn').style.background = '#e53935';
+            document.getElementById('sos-status-text').textContent = 'Inactive';
+            alert('SOS Alert cancelled.');
+          }
+        }
+      });
+    }
+
+    // Chat Functionality
+    async function loadChat() {
+      const res = await fetch(`/api/chat/list?since_id=${lastChatId}`);
+      const messages = await res.json();
+      const container = document.getElementById('chat-messages');
+      
+      messages.forEach(msg => {
+        if (msg.id > lastChatId) lastChatId = msg.id;
+        const div = document.createElement('div');
+        div.style.cssText = 'margin-bottom: 10px; padding: 8px; background: white; border-radius: 5px; border-left: 3px solid #4CAF50;';
+        div.innerHTML = `
+          <strong>${msg.from_name || msg.from_role}:</strong> ${msg.message}
+          <br><small style="color: #666;">${msg.created_at}</small>
+        `;
+        container.appendChild(div);
+      });
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function sendMessage() {
+      const input = document.getElementById('chat-input');
+      const message = input.value.trim();
+      if (!message) return;
+
+      fetch('/api/chat/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message, to_role: 'admin' })
+      }).then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          input.value = '';
+          loadChat();
+        }
+      });
+    }
+
+    // Trip History
+    async function loadTripHistory() {
+      const res = await fetch('/driver/my-trips');
+      const trips = await res.json();
+      const container = document.getElementById('trip-history');
+      container.innerHTML = '';
+      
+      if (trips.length === 0) {
+        container.innerHTML = '<p>No trips recorded yet.</p>';
+      } else {
+        trips.forEach(trip => {
+          const div = document.createElement('div');
+          div.style.cssText = 'padding: 8px; margin-bottom: 8px; background: #f5f5f5; border-radius: 4px;';
+          div.innerHTML = `
+            <strong>${trip.bus_number}</strong> - ${trip.route_name}<br>
+            <small>Start: ${trip.start_time || 'N/A'}</small><br>
+            <small>Status: ${trip.status} | Passengers: ${trip.passenger_count}</small>
+          `;
+          container.appendChild(div);
+        });
+      }
+    }
+
+    // Enter key for chat
+    document.getElementById('chat-input').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        sendMessage();
+      }
+    });
+
+    // Load quick notifications
+    async function loadQuickNotifications() {
+      try {
+        const response = await fetch('/api/notifications');
+        const notifications = await response.json();
+        const container = document.getElementById('quick-notifications');
+        
+        // Show only the 3 most recent notifications
+        const recentNotifications = notifications.slice(0, 3);
+        
+        if (recentNotifications.length === 0) {
+          container.innerHTML = '<p style="color: #666; text-align: center;">No notifications</p>';
+          return;
+        }
+
+        container.innerHTML = recentNotifications.map(notification => `
+          <div style="padding: 8px; margin-bottom: 8px; background: ${notification.is_read ? '#f8f9fa' : '#fff3cd'}; border-left: 3px solid ${getNotificationColor(notification.type)}; border-radius: 4px;">
+            <strong style="font-size: 14px;">${notification.title}</strong><br>
+            <small style="color: #666;">${notification.message.substring(0, 80)}${notification.message.length > 80 ? '...' : ''}</small><br>
+            <small style="color: #999;">${formatTimeAgo(notification.created_at)}</small>
+          </div>
+        `).join('');
+      } catch (error) {
+        console.error('Error loading notifications:', error);
+      }
+    }
+
+    function getNotificationColor(type) {
+      switch(type) {
+        case 'warning': return '#ffc107';
+        case 'emergency': return '#dc3545';
+        default: return '#17a2b8';
+      }
+    }
+
+    function formatTimeAgo(timestamp) {
+      const date = new Date(timestamp);
+      const now = new Date();
+      const diffMs = now - date;
+      const diffMins = Math.floor(diffMs / 60000);
+      
+      if (diffMins < 1) return 'Just now';
+      if (diffMins < 60) return `${diffMins}m ago`;
+      if (diffMins < 1440) return `${Math.floor(diffMins / 60)}h ago`;
+      return `${Math.floor(diffMins / 1440)}d ago`;
+    }
+  </script>
+
+</body>
+</html>

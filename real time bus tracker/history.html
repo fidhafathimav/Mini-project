@@ -1,0 +1,36 @@
+s<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trip History</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 0; }
+    header { background: #2c3e50; color: white; padding: 15px; text-align: center; font-size: 22px; }
+    nav { display: flex; justify-content: center; background: #34495e; }
+    nav a { color: white; text-decoration: none; padding: 14px 20px; }
+    nav a:hover, nav a.active { background: #1abc9c; }
+    .container { padding: 20px; }
+    .card { background: white; border-radius: 10px; padding: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    .history-item { padding: 10px; border-bottom: 1px solid #ddd; }
+  </style>
+</head>
+<body>
+  <header>User Panel</header>
+
+  <nav>
+    <a href="notifications.html">Notifications</a>
+    <a href="history.html" class="active">Trip History</a>
+    <a href="profile.html">Profile</a>
+  </nav>
+
+  <div class="container">
+    <div class="card">
+      <h3>Past Trips</h3>
+      <div class="history-item">Route 10 | Date: 25 Sep 2025 | Attendance: ✔️</div>
+      <div class="history-item">Route 12 | Date: 26 Sep 2025 | Attendance: ❌</div>
+      <div class="history-item">Route 5 | Date: 27 Sep 2025 | Attendance: ✔️</div>
+    </div>
+  </div>
+</body>
+</html>
